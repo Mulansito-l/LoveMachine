@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máquina del Amor 3</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #ffffff;
+      --bg2:       #f5f5f4;
+      --bg3:       #eeece8;
+      --text:      #1a1a18;
+      --text2:     #5f5e5a;
+      --text3:     #888780;
+      --border:    rgba(0,0,0,0.12);
+      --border2:   rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font:      system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono:      'Fira Mono', 'Consolas', monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:      #1e1e1c;
+        --bg2:     #2a2a28;
+        --bg3:     #333330;
+        --text:    #f0ede8;
+        --text2:   #b4b2a9;
+        --text3:   #7a7870;
+        --border:  rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    .lm-header { text-align: center; margin-bottom: 2rem; }
+    .lm-logo {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; margin-bottom: 8px;
+    }
+    .lm-logo svg { width: 22px; height: 22px; }
+    h1 {
+      font-size: 24px; font-weight: 600; color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .lm-sub { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+    /* Person blocks */
+    .person-block {
+      background: var(--bg2);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .block-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .block-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; flex-shrink: 0;
+    }
+    .block-num-1 { background: #FBEAF0; color: #72243E; }
+    .block-num-2 { background: #E6F1FB; color: #0C447C; }
+    .block-title { font-size: 13px; font-weight: 500; color: var(--text2); }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+    .field label {
+      display: block; font-size: 12px; color: var(--text3);
+      font-weight: 500; margin-bottom: 5px; letter-spacing: 0.02em;
+    }
+    .field input {
+      width: 100%; padding: 8px 10px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text); font-size: 14px;
+      font-family: var(--font); outline: none; transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: #D4537E; box-shadow: 0 0 0 3px rgba(212,83,126,0.12); }
+    input[type="date"] { cursor: pointer; }
+
+    /* Gender pills */
+    .gender-pills { display: flex; gap: 6px; }
+    .gpill {
+      flex: 1; padding: 7px 4px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text2);
+      font-size: 12px; font-family: var(--font);
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .gpill:hover { background: var(--bg2); }
+    .gpill.active-m { border-color: #378ADD; background: #E6F1FB; color: #0C447C; font-weight: 600; }
+    .gpill.active-f { border-color: #D4537E; background: #FBEAF0; color: #72243E; font-weight: 600; }
+    .gpill.active-x { border-color: #7F77DD; background: #EEEDFE; color: #3C3489; font-weight: 600; }
+
+    /* Sign badge */
+    .sign-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 99px; font-size: 12px;
+      font-weight: 500; margin-top: 9px;
+      border: 0.5px solid transparent;
+    }
+
+    /* Calc button */
+    .btn-calc {
+      width: 100%; padding: 12px;
+      font-size: 15px; font-weight: 500; font-family: var(--font);
+      cursor: pointer; border-radius: var(--radius-lg);
+      background: var(--text); color: var(--bg);
+      border: none; transition: opacity 0.15s; margin-top: 4px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-calc:hover { opacity: 0.88; }
+    .btn-calc:active { opacity: 0.75; }
+
+    /* Results */
+    .result-wrap { margin-top: 1.75rem; display: none; }
+
+    .pair-display {
+      display: flex; align-items: center; gap: 8px;
+      justify-content: center; margin-bottom: 1.25rem; flex-wrap: wrap;
+    }
+    .person-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px 6px 8px;
+      border: 0.5px solid var(--border2); border-radius: 99px;
+      background: var(--bg2); font-size: 13px; font-weight: 500; color: var(--text);
+    }
+    .pdot { width: 8px; height: 8px; border-radius: 50%; }
+    .pair-x { font-size: 18px; color: var(--text3); }
+
+    .compat-cards {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 1.25rem;
+    }
+    .compat-card {
+      background: var(--bg2); border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      padding: 10px; text-align: center;
+    }
+    .cc-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+    .cc-val { font-size: 13px; font-weight: 500; color: var(--text2); }
+
+    /* Big result box */
+    .big-result {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .meter-outer {
+      background: var(--bg2); border-radius: 99px;
+      height: 10px; overflow: hidden; margin-bottom: 1.25rem;
+    }
+    .meter-inner {
+      height: 100%; border-radius: 99px; width: 0%;
+      transition: width 1.4s cubic-bezier(.22,.61,.36,1);
+    }
+
+    .pct-big { font-size: 56px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .pct-label {
+      font-size: 11px; color: var(--text3); margin-bottom: 1rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .verdict-text { font-size: 15px; color: var(--text2); line-height: 1.6; margin: 0 0 1rem; }
+    .stars-row { font-size: 20px; letter-spacing: 3px; display: block; margin-bottom: 1rem; }
+
+    /* Dimension bars */
+    .dim-section {
+      text-align: left; margin-top: 1rem;
+      border-top: 0.5px solid var(--border); padding-top: 1rem;
+    }
+    .dim-title { font-size: 12px; font-weight: 500; color: var(--text3); margin-bottom: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .dim-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .dim-name { font-size: 13px; color: var(--text2); width: 100px; flex-shrink: 0; }
+    .dim-bar-bg { flex: 1; height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
+    .dim-bar-fill { height: 100%; border-radius: 99px; width: 0%; transition: width 1.2s cubic-bezier(.22,.61,.36,1); }
+    .dim-pct { font-size: 11px; color: var(--text3); width: 30px; text-align: right; flex-shrink: 0; }
+
+    /* Sign compat row */
+    .sign-compat-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-top: 1rem; padding-top: 1rem;
+      border-top: 0.5px solid var(--border);
+    }
+    .sign-card { text-align: center; }
+    .sign-card .sc-who { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+    .sign-card .sc-sym { font-size: 26px; }
+    .sign-card .sc-name { font-size: 13px; font-weight: 500; color: var(--text2); }
+    .sign-card .sc-el { font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .sign-connector { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sign-connector .sc-arrow { font-size: 18px; color: var(--text3); }
+    .sign-connector .sc-note { font-size: 11px; color: var(--text3); text-align: center; max-width: 90px; line-height: 1.4; }
+
+    /* Footer */
+    .algo-footer {
+      font-size: 11px; color: var(--text3); margin-top: 1rem;
+      padding-top: 0.75rem; border-top: 0.5px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .hash-mono { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+    /* Responsive */
+    @media (max-width: 420px) {
+      .card { padding: 1.25rem 1rem; }
+      .row2 { grid-template-columns: 1fr; }
+      .compat-cards { grid-template-columns: 1fr; }
+      .pct-big { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="lm-header">
+    <div class="lm-logo">
+      <svg viewBox="0 0 24 24" fill="#D4537E"><path d="M12 21C12 21 3 14 3 8.5A5 5 0 0 1 12 6a5 5 0 0 1 9 2.5C21 14 12 21 12 21z"/></svg>
+      <h1>Máquina del Amor 3</h1>
+      <svg viewBox="0 0 24 24" fill="#D4537E"><path d="M12 21C12 21 3 14 3 8.5A5 5 0 0 1 12 6a5 5 0 0 1 9 2.5C21 14 12 21 12 21z"/></svg>
+    </div>
+    <p class="lm-sub">Algoritmo cósmico · Hash determinista · v3.0</p>
+  </div>
+
+  <!-- Persona 1 -->
+  <div class="person-block">
+    <div class="block-header">
+      <div class="block-num block-num-1">1</div>
+      <span class="block-title">Primera persona</span>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="n1" placeholder="Tu nombre..." autocomplete="off" oninput="updateSign(1)" />
+      </div>
+      <div class="field">
+        <label>Fecha de nacimiento</label>
+        <input type="date" id="d1" oninput="updateSign(1)" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Género</label>
+      <div class="gender-pills" id="gp1">
+        <button class="gpill active-m" data-g="m" onclick="setGender(1,'m')">♂ Hombre</button>
+        <button class="gpill" data-g="f" onclick="setGender(1,'f')">♀ Mujer</button>
+        <button class="gpill" data-g="x" onclick="setGender(1,'x')">✦ Otro</button>
+      </div>
+    </div>
+    <div id="sbadge1"></div>
+  </div>
+
+  <!-- Persona 2 -->
+  <div class="person-block">
+    <div class="block-header">
+      <div class="block-num block-num-2">2</div>
+      <span class="block-title">Segunda persona</span>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="n2" placeholder="Su nombre..." autocomplete="off" oninput="updateSign(2)" />
+      </div>
+      <div class="field">
+        <label>Fecha de nacimiento</label>
+        <input type="date" id="d2" oninput="updateSign(2)" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Género</label>
+      <div class="gender-pills" id="gp2">
+        <button class="gpill" data-g="m" onclick="setGender(2,'m')">♂ Hombre</button>
+        <button class="gpill active-f" data-g="f" onclick="setGender(2,'f')">♀ Mujer</button>
+        <button class="gpill" data-g="x" onclick="setGender(2,'x')">✦ Otro</button>
+      </div>
+    </div>
+    <div id="sbadge2"></div>
+  </div>
+
+  <button class="btn-calc" onclick="calcularAmor()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21C12 21 3 14 3 8.5A5 5 0 0 1 12 6a5 5 0 0 1 9 2.5C21 14 12 21 12 21z"/>
+    </svg>
+    Calcular compatibilidad
+  </button>
+
+  <!-- Resultados -->
+  <div class="result-wrap" id="result-wrap">
+
+    <div class="pair-display" id="pair-display"></div>
+
+    <div class="compat-cards" id="compat-cards"></div>
+
+    <div class="big-result">
+      <div class="meter-outer"><div class="meter-inner" id="meter"></div></div>
+      <div class="pct-big" id="pct-big">0%</div>
+      <div class="pct-label">Compatibilidad total</div>
+      <span class="stars-row" id="stars-row"></span>
+      <p class="verdict-text" id="verdict"></p>
+
+      <div class="dim-section">
+        <div class="dim-title">Dimensiones</div>
+        <div id="dim-bars"></div>
+      </div>
+
+      <div class="sign-compat-row" id="sign-compat-row"></div>
+
+      <div class="algo-footer">
+        <span>Hash determinista · mismo par = mismo resultado siempre</span>
+        <span class="hash-mono" id="hash-out"></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ── Estado ── */
+  let g1 = 'm', g2 = 'f';
+
+  /* ── Datos zodiacales ── */
+  const SIGNS = [
+    { name:'Capricornio', sym:'♑', el:'Tierra', from:[12,22], to:[1,19]  },
+    { name:'Acuario',     sym:'♒', el:'Aire',   from:[1,20],  to:[2,18]  },
+    { name:'Piscis',      sym:'♓', el:'Agua',   from:[2,19],  to:[3,20]  },
+    { name:'Aries',       sym:'♈', el:'Fuego',  from:[3,21],  to:[4,19]  },
+    { name:'Tauro',       sym:'♉', el:'Tierra', from:[4,20],  to:[5,20]  },
+    { name:'Géminis',     sym:'♊', el:'Aire',   from:[5,21],  to:[6,20]  },
+    { name:'Cáncer',      sym:'♋', el:'Agua',   from:[6,21],  to:[7,22]  },
+    { name:'Leo',         sym:'♌', el:'Fuego',  from:[7,23],  to:[8,22]  },
+    { name:'Virgo',       sym:'♍', el:'Tierra', from:[8,23],  to:[9,22]  },
+    { name:'Libra',       sym:'♎', el:'Aire',   from:[9,23],  to:[10,22] },
+    { name:'Escorpio',    sym:'♏', el:'Agua',   from:[10,23], to:[11,21] },
+    { name:'Sagitario',   sym:'♐', el:'Fuego',  from:[11,22], to:[12,21] },
+  ];
+
+  const SIGN_COLORS = {
+    'Fuego':  { bg:'#FAECE7', color:'#712B13', border:'#F0997B' },
+    'Tierra': { bg:'#EAF3DE', color:'#27500A', border:'#97C459' },
+    'Aire':   { bg:'#E6F1FB', color:'#0C447C', border:'#85B7EB' },
+    'Agua':   { bg:'#E1F5EE', color:'#085041', border:'#5DCAA5' },
+  };
+
+  const COMPAT_MAP = {
+    'Aries':      ['Leo','Sagitario','Libra','Géminis'],
+    'Tauro':      ['Virgo','Capricornio','Escorpio','Cáncer'],
+    'Géminis':    ['Libra','Acuario','Sagitario','Aries'],
+    'Cáncer':     ['Escorpio','Piscis','Capricornio','Tauro'],
+    'Leo':        ['Aries','Sagitario','Acuario','Libra'],
+    'Virgo':      ['Tauro','Capricornio','Piscis','Escorpio'],
+    'Libra':      ['Géminis','Acuario','Aries','Leo'],
+    'Escorpio':   ['Cáncer','Piscis','Tauro','Virgo'],
+    'Sagitario':  ['Aries','Leo','Géminis','Libra'],
+    'Capricornio':['Tauro','Virgo','Cáncer','Piscis'],
+    'Acuario':    ['Géminis','Libra','Leo','Sagitario'],
+    'Piscis':     ['Cáncer','Escorpio','Virgo','Capricornio'],
+  };
+
+  const COMPAT_NOTES = {
+    4: ['Almas gemelas del zodiaco', 8],
+    3: ['Muy alta compatibilidad astral', 6],
+    2: ['Buena energía entre sus signos', 4],
+    1: ['Algo de tensión cósmica', 1],
+    0: ['Signos con retos a superar', -2],
+  };
+
+  const GENDER_BONUS  = { mf:4,fm:4,mm:2,ff:2,mx:3,xm:3,fx:3,xf:3,xx:5 };
+  const PAIR_LABEL    = { mf:'Heterosexual',fm:'Heterosexual',mm:'Gay',ff:'Lesbiana',mx:'Mixta',xm:'Mixta',fx:'Mixta',xf:'Mixta',xx:'No-binaria' };
+  const DIMS          = ['Química','Comunicación','Valores','Pasión','Futuro'];
+  const ACCENT_COLORS = [
+    { max:20,  fill:'#E24B4A', text:'#A32D2D' },
+    { max:35,  fill:'#EF9F27', text:'#854F0B' },
+    { max:50,  fill:'#FAC775', text:'#633806' },
+    { max:65,  fill:'#97C459', text:'#3B6D11' },
+    { max:78,  fill:'#1D9E75', text:'#085041' },
+    { max:89,  fill:'#7F77DD', text:'#3C3489' },
+    { max:100, fill:'#D4537E', text:'#72243E' },
+  ];
+  const VERDICTS = [
+    [0,  15, 'Ay no... el universo entero está en tu contra. Ni de chiste.'],
+    [16, 30, 'Hay chispa pero muy apagadita. Mejor como amigos (o ni eso).'],
+    [31, 45, 'Puede jalar... si los dos se esfuerzan mucho. Muuucho.'],
+    [46, 58, 'Hay algo interesante ahí. Vale la pena darle una oportunidad.'],
+    [59, 70, 'Buena vibra cósmica detectada. Los astros aprueban el intento.'],
+    [71, 83, 'Woah, esto está muy bien. Conexión real. Los signos lo confirman.'],
+    [84, 92, 'Nivel ULTRA desbloqueado. El destino los puso en el mismo camino.'],
+    [93, 99, 'Almas gemelas certificadas. El cosmos tardó 13 mil millones de años en juntarlos.'],
+  ];
+
+  /* ── Funciones de hash ── */
+  function djb2(s) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function fnv1a(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h;
+  }
+  function sdbm(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) { h = s.charCodeAt(i) + (h << 6) + (h << 16) - h; h = h >>> 0; }
+    return h;
+  }
+  function norm(s) {
+    return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function toHex(n) { return n.toString(16).padStart(8, '0'); }
+  function hashPct(seed, salt, lo, hi) {
+    const h = djb2(seed + salt), sv = fnv1a(seed + salt + '|');
+    return lo + ((Math.imul((h ^ sv), 0x9E3779B9) >>> 0) % (hi - lo + 1));
+  }
+
+  /* ── Zodiaco ── */
+  function getSign(dateStr) {
+    if (!dateStr) return null;
+    const d = new Date(dateStr + 'T12:00:00');
+    const m = d.getMonth() + 1, day = d.getDate();
+    for (const s of SIGNS) {
+      const [fm, fd] = s.from, [tm, td] = s.to;
+      if (fm === 12 && tm === 1) {
+        if ((m === 12 && day >= fd) || (m === 1 && day <= td)) return s;
+      } else {
+        if ((m === fm && day >= fd) || (m === tm && day <= td)) return s;
+      }
+    }
+    return SIGNS[0];
+  }
+
+  function signCompatScore(s1, s2) {
+    if (!s1 || !s2) return null;
+    const list = COMPAT_MAP[s1.name] || [];
+    const idx  = list.indexOf(s2.name);
+    if (idx === 0) return 4;
+    if (idx === 1) return 3;
+    if (s1.el === s2.el) return 2;
+    if (s1.name === s2.name) return 3;
+    if (idx >= 2) return 1;
+    return 0;
+  }
+
+  function updateSign(person) {
+    const val  = document.getElementById('d' + person).value;
+    const sign = getSign(val);
+    const el   = document.getElementById('sbadge' + person);
+    if (!sign || !val) { el.innerHTML = ''; return; }
+    const c = SIGN_COLORS[sign.el];
+    el.innerHTML = `<span class="sign-badge" style="background:${c.bg};color:${c.color};border-color:${c.border}">${sign.sym} ${sign.name} · ${sign.el}</span>`;
+  }
+
+  /* ── Gender pills ── */
+  function setGender(person, val) {
+    const container = document.getElementById('gp' + person);
+    container.querySelectorAll('.gpill').forEach(p => p.className = 'gpill');
+    container.querySelector('[data-g="' + val + '"]').className = 'gpill active-' + val;
+    if (person === 1) g1 = val; else g2 = val;
+  }
+
+  /* ── Cálculo principal ── */
+  function calcularAmor() {
+    const raw1 = document.getElementById('n1').value;
+    const raw2 = document.getElementById('n2').value;
+    if (!raw1.trim() || !raw2.trim()) return;
+
+    const a = norm(raw1), b = norm(raw2);
+    const d1v = document.getElementById('d1').value;
+    const d2v = document.getElementById('d2').value;
+    const sign1 = getSign(d1v);
+    const sign2 = getSign(d2v);
+
+    const salt1 = d1v ? d1v.replace(/-/g, '') : djb2(a).toString();
+    const salt2 = d2v ? d2v.replace(/-/g, '') : fnv1a(b).toString();
+    const pair  = [a + salt1, b + salt2].sort().join('|');
+
+    const h1 = djb2(pair), h2 = fnv1a(pair), h3 = sdbm(pair);
+    const mix = (Math.imul((h1 ^ (h2 >>> 3) ^ (h3 << 2)), 0x9E3779B9) >>> 0);
+    const sinBoost = Math.abs(Math.sin(h1 * 0.0000013 + h2 * 0.00000041)) * 14;
+    let base = (mix % 85) + sinBoost + (GENDER_BONUS[g1 + g2] || 2);
+
+    const sc = signCompatScore(sign1, sign2);
+    const compatInfo = sc !== null ? COMPAT_NOTES[sc] : ['Sin fecha ingresada', 0];
+    base += compatInfo[1];
+
+    const pct = Math.min(99, Math.max(1, Math.round(base)));
+    const col = ACCENT_COLORS.find(c => pct <= c.max);
+    const v   = VERDICTS.find(([lo, hi]) => pct >= lo && pct <= hi);
+    const stars = pct >= 90 ? '★★★★★' : pct >= 75 ? '★★★★☆' : pct >= 55 ? '★★★☆☆' : pct >= 35 ? '★★☆☆☆' : '★☆☆☆☆';
+
+    const gLabel = { m:'♂', f:'♀', x:'✦' };
+    const gDot   = { m:'#378ADD', f:'#D4537E', x:'#7F77DD' };
+
+    /* Par de chips */
+    document.getElementById('pair-display').innerHTML =
+      `<div class="person-chip"><div class="pdot" style="background:${gDot[g1]}"></div>${raw1} ${gLabel[g1]}</div>` +
+      `<span class="pair-x">×</span>` +
+      `<div class="person-chip"><div class="pdot" style="background:${gDot[g2]}"></div>${raw2} ${gLabel[g2]}</div>`;
+
+    /* Cards resumen */
+    const s1l = sign1 ? `${sign1.sym} ${sign1.name}` : '—';
+    const s2l = sign2 ? `${sign2.sym} ${sign2.name}` : '—';
+    document.getElementById('compat-cards').innerHTML =
+      `<div class="compat-card"><div class="cc-label">Tipo de pareja</div><div class="cc-val">${PAIR_LABEL[g1+g2] || 'Especial'}</div></div>` +
+      `<div class="compat-card"><div class="cc-label">Signo de ${raw1}</div><div class="cc-val">${s1l}</div></div>` +
+      `<div class="compat-card"><div class="cc-label">Signo de ${raw2}</div><div class="cc-val">${s2l}</div></div>`;
+
+    /* Dimensiones */
+    const dims = DIMS.map((d, i) => ({ name: d, val: hashPct(pair, d + i, 22, 98) }));
+    document.getElementById('dim-bars').innerHTML = dims.map(d =>
+      `<div class="dim-row">
+        <span class="dim-name">${d.name}</span>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="db-${d.name}" style="background:${col.fill}"></div></div>
+        <span class="dim-pct" id="dp-${d.name}">—</span>
+      </div>`
+    ).join('');
+
+    /* Signos */
+    if (sign1 && sign2) {
+      const c1 = SIGN_COLORS[sign1.el], c2 = SIGN_COLORS[sign2.el];
+      document.getElementById('sign-compat-row').innerHTML =
+        `<div class="sign-card">
+          <div class="sc-who">${raw1}</div>
+          <div class="sc-sym" style="color:${c1.color}">${sign1.sym}</div>
+          <div class="sc-name">${sign1.name}</div>
+          <div class="sc-el">${sign1.el}</div>
+        </div>
+        <div class="sign-connector">
+          <span class="sc-arrow">↔</span>
+          <span class="sc-note">${compatInfo[0]}</span>
+        </div>
+        <div class="sign-card">
+          <div class="sc-who">${raw2}</div>
+          <div class="sc-sym" style="color:${c2.color}">${sign2.sym}</div>
+          <div class="sc-name">${sign2.name}</div>
+          <div class="sc-el">${sign2.el}</div>
+        </div>`;
+    } else {
+      document.getElementById('sign-compat-row').innerHTML =
+        `<span style="font-size:12px;color:var(--text3)">Ingresa fechas de nacimiento para ver compatibilidad astral</span>`;
+    }
+
+    document.getElementById('hash-out').textContent = `${toHex(h1)} ${toHex(h2)} ${toHex(h3)}`;
+
+    /* Animaciones */
+    const meter  = document.getElementById('meter');
+    const pctBig = document.getElementById('pct-big');
+    meter.style.width      = '0%';
+    meter.style.background = col.fill;
+    pctBig.style.color     = col.text;
+    pctBig.textContent     = '0%';
+    document.getElementById('verdict').textContent   = v[2];
+    document.getElementById('stars-row').textContent = stars;
+
+    document.getElementById('result-wrap').style.display = 'block';
+    document.getElementById('result-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    /* Contador animado */
+    let cur = 0;
+    const tick = () => {
+      cur = Math.min(cur + 1, pct);
+      pctBig.textContent = cur + '%';
+      if (cur < pct) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(() => { meter.style.width = pct + '%'; requestAnimationFrame(tick); });
+
+    /* Barras de dimensiones con delay */
+    dims.forEach(d => {
+      setTimeout(() => {
+        const fill = document.getElementById('db-' + d.name);
+        const lbl  = document.getElementById('dp-' + d.name);
+        if (fill) { fill.style.width = d.val + '%'; lbl.textContent = d.val + '%'; }
+      }, 400);
+    });
+  }
+
+  /* Enter para calcular */
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calcularAmor(); });
+</script>
+
+</body>
+</html>
